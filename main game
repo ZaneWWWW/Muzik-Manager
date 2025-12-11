@@ -1,0 +1,151 @@
+import pygame
+import sys
+
+class Game:
+    def __init__(self, vynalImage):
+        self.vynals = 0
+        self.vynal_per_click = 1
+        self.vynal = pygame.Rect(250,150,300,300)
+        self.vynal_image = vynalImage
+        self.clicked = False
+        self.upgrade1_cost = 12
+        self.upgradeBtn = pygame.Rect(10,50,250,75)
+        self.auto_clickers = 0
+        self.auto_clicker_rate = 1     
+        self.auto_clicker_cost = 50     
+        self.auto_timer = 0    
+        self.autoBtn = pygame.Rect(490, 50, 305, 75)
+        self.music_upgrade_btn = pygame.Rect(10, 140, 250, 75)
+        self.music_upgrade_cost = 185
+        self.score_border = pygame.Rect(10, 535, 205, 45)
+
+
+                            
+# This is the method that handles the differnt upgrades 
+# It also displays the the cost and description of each upgrade 
+    def upgrade(self):
+        # Vynal per Click Upgrade
+        self.upgrade1_description = font.render(f"+{self.vynal_per_click} vynals per click.", True, (255, 255, 255) )
+        self.display_cost = font.render(f"Cost: {str(self.upgrade1_cost)} vynals.", True, (255, 255, 255) )
+    
+        pygame.draw.rect(screen, (127,0,255), self.upgradeBtn, border_radius=15)
+
+        screen.blit(self.display_cost, (15,90))
+        screen.blit(self.upgrade1_description, (15,55))
+
+        # Auto-Clicker Upgrade
+        self.auto_desc = font.render(f"Buy Auto-Clicker (+{self.auto_clicker_rate}/sec)", True, (255,255,255))
+        self.auto_cost = font.render(f"Cost: {self.auto_clicker_cost} vynals", True, (255,255,255))
+
+        pygame.draw.rect(screen, (127,0,255), self.autoBtn, border_radius=15)
+
+        screen.blit(self.auto_desc, (495,55))
+        screen.blit(self.auto_cost, (495,90))
+
+        # Music Upgrade
+        self.music_description = font.render(f"Buy to play music", True, (255, 255, 255) )
+        self.display_cost = font.render(f"Cost: {str(self.music_upgrade_cost)} vynals.", True, (255, 255, 255) )
+    
+        pygame.draw.rect(screen, (127,0,255), self.music_upgrade_btn, border_radius=15)
+
+        screen.blit(self.display_cost, (15,180))
+        screen.blit(self.music_description, (15,145))
+
+# This is the method that handles the score display
+    def draw_score(self):
+        self.display_vynals = font.render(f"Vynals Sold: {self.vynals}", True, (255,255,255))
+        pygame.draw.rect(screen, (255,153,51), self.score_border, border_radius=10)
+        screen.blit(self.display_vynals, (10, 545))
+
+# This is the method that handles the button clicks
+    def click_button(self):
+        self.mouse_pos = pygame.mouse.get_pos()
+        if self.vynal.collidepoint(self.mouse_pos):
+            if pygame.mouse.get_pressed()[0]:
+                self.clicked = True
+            else:
+                if self.clicked:
+                    self.vynals += self.vynal_per_click
+                    self.clicked = False
+        
+        # Tracks if the upgrade button is pressed
+        if self.upgradeBtn.collidepoint(self.mouse_pos):
+            if pygame.mouse.get_pressed()[0]:
+                if self.vynals >= self.upgrade1_cost:
+                    self.vynals -= self.upgrade1_cost
+                    self.upgrade1_cost *= 2
+                    self.vynal_per_click += 1
+
+        # Tracks if the auto clicker button is pressed
+        if self.autoBtn.collidepoint(self.mouse_pos):
+            if pygame.mouse.get_pressed()[0]:
+                if self.vynals >= self.auto_clicker_cost:
+                    self.vynals -= self.auto_clicker_cost
+                    self.auto_clickers += 1
+                    self.auto_clicker_cost = int(self.auto_clicker_cost * 1.5)
+        
+        # Tracks if the music upgrade button is pressed
+        if self.music_upgrade_btn.collidepoint(self.mouse_pos):
+            if pygame.mouse.get_pressed()[0]:
+                if self.vynals >= self.music_upgrade_cost:
+                    self.vynals -= self.music_upgrade_cost
+                    upgadeMusic.play(-1)
+
+
+
+        screen.blit(self.vynal_image, self.vynal.topleft)
+
+    # This is just the rendering method
+    def render(self):
+        dt = clock.get_time()
+        self.click_button()
+        self.run_auto_clickers(dt)
+        self.draw_score()
+        self.upgrade()
+
+# This is the method that handles the auto clicker upgrade
+
+    def run_auto_clickers(self, dt):
+        self.auto_timer += dt
+        if self.auto_timer >= 1000:  
+            self.vynals += self.auto_clickers * self.auto_clicker_rate
+            self.auto_timer = 0
+
+
+
+# Initialize Pygame
+pygame.init()
+
+# Parameters of the screen 
+width = 800
+height = 600
+
+
+# Setting up the screen, clock, font, title, background, and images
+screen = pygame.display.set_mode(size = (width, height))
+pygame.display.set_caption("Music Manager")
+clock = pygame.time.Clock()
+font = pygame.font.Font(None, 36)
+title = font.render("Welcome back Manager!", True, (255, 255, 255))
+background = pygame.image.load("vynalBackdrop.jpg").convert()
+vynalImage = pygame.image.load("vynalPic-1.png").convert_alpha()
+upgadeMusic = pygame.mixer.Sound("upgradeMusic.mp3")
+
+
+game = Game(vynalImage)
+
+# Main Game Loop
+while True:
+    screen.blit(background, (0, 0))
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
+
+    screen.blit(title, (275,15))
+
+    game.render()
+
+    pygame.display.update()
+    clock.tick(60)
+
